@@ -58,6 +58,9 @@ SAM template in `template.yaml`:
 Everything in the template fits inside the AWS free tier: Lambda on arm64,
 on-demand DynamoDB, a scheduled invoke every 24 hours.
 
+Live demo: <https://frostline-winter.surge.sh/>
+Demo video (72 s): <https://frostline-winter.surge.sh/frostline-demo.mp4>
+
 ```bash
 sam build
 sam deploy --guided          # prints a FunctionUrl

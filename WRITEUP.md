@@ -2,8 +2,8 @@
 
 **Project:** Frostline — an hourly ice and fog outlook for a cold-morning drive
 **Repo:** https://github.com/Aditya2375/frostline
-**Live:** https://adityar2375.github.io/frostline/
-**Demo:** (video link)
+**Live:** https://frostline-winter.surge.sh/
+**Demo:** https://frostline-winter.surge.sh/frostline-demo.mp4 (72 s, unlisted-equivalent: public link, not indexed)
 **Team:** Aditya Kulkarni, solo
 
 ## Who it is for

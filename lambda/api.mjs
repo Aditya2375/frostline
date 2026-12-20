@@ -60,7 +60,8 @@ async function table() {
   if (!ddb) {
     const { DynamoDBClient } = await import("@aws-sdk/client-dynamodb");
     const { DynamoDBDocumentClient, GetCommand, PutCommand } = await import("@aws-sdk/lib-dynamodb");
-    const client = DynamoDBDocumentClient.from(new DynamoDBClient({}));
+    const endpoint = process.env.DYNAMODB_ENDPOINT;
+    const client = DynamoDBDocumentClient.from(new DynamoDBClient(endpoint ? { endpoint } : {}));
     ddb = { client, GetCommand, PutCommand };
   }
   return ddb;
