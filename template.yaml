@@ -1,0 +1,73 @@
+# Frostline on AWS.
+#
+# One Lambda behind a Function URL, a DynamoDB table it caches scored
+# forecasts in, and a scheduled ping that keeps the table warm at dawn.
+# Everything here fits inside the AWS free tier.
+#
+#   sam build
+#   sam deploy --guided
+#
+# Then open the FunctionUrl the stack prints and add ?api=<that url> to the
+# hosted page, or set window.FROSTLINE_API in assets/app.js.
+
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: Frostline - ice and fog outlook for cold-morning drives
+
+Globals:
+  Function:
+    Runtime: nodejs20.x
+    Timeout: 10
+    MemorySize: 256
+    Architectures:
+      - arm64
+
+Resources:
+  ForecastFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ./
+      Handler: lambda/api.handler
+      Description: Scores the hourly forecast into an ice and fog hazard index
+      Environment:
+        Variables:
+          CACHE_TABLE: !Ref ForecastCache
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref ForecastCache
+      FunctionUrlConfig:
+        AuthType: NONE
+        Cors:
+          AllowOrigins:
+            - "*"
+          AllowMethods:
+            - GET
+          AllowHeaders:
+            - content-type
+      Events:
+        DawnPing:
+          Type: Schedule
+          Properties:
+            Schedule: cron(45 0 * * ? *)
+            Description: Warm the cache half an hour before the first dawn drives
+
+  ForecastCache:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: pk
+          AttributeType: S
+      KeySchema:
+        - AttributeName: pk
+          KeyType: HASH
+      TimeToLiveSpecification:
+        AttributeName: expires_at
+        Enabled: true
+
+Outputs:
+  ForecastUrl:
+    Description: Function URL - append /forecast?lat=..&lon=..
+    Value: !GetAtt ForecastFunctionUrl.FunctionUrl
+  CacheTable:
+    Value: !Ref ForecastCache

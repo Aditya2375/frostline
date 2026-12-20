@@ -1,0 +1,5 @@
+node_modules/
+.DynamoDBLocal_*
+DynamoDBLocal*.tar.gz
+.aws-sam/
+docs/raw/

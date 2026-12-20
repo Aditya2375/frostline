@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Frostline — will the road be icy or fogged in?</title>
+<meta name="description" content="An hourly ice and fog outlook for a cold-morning drive, built from the public weather forecast.">
+<link rel="stylesheet" href="assets/app.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230b0f12'/%3E%3Cpath d='M6 22h20M6 16h14M6 10h9' stroke='%238fd6e8' stroke-width='2'/%3E%3C/svg%3E">
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-inner">
+    <div class="mark">
+      <span class="mark-word">FROSTLINE</span>
+      <span class="mark-sub">road surface outlook</span>
+    </div>
+    <p class="stamp" id="stamp">loading forecast</p>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="picker" aria-label="Choose a place">
+    <form id="search-form" autocomplete="off">
+      <label class="label" for="place-input">Place</label>
+      <div class="search-row">
+        <input id="place-input" name="place" type="text" placeholder="Town, city or hill station" spellcheck="false">
+        <button type="submit" class="btn">Look up</button>
+        <button type="button" class="btn btn-quiet" id="here-btn" title="Use this device's location">Here</button>
+      </div>
+    </form>
+    <div class="chips" id="chips">
+      <button type="button" class="chip" data-place="Delhi">Delhi</button>
+      <button type="button" class="chip" data-place="Shimla">Shimla</button>
+      <button type="button" class="chip" data-place="Srinagar">Srinagar</button>
+      <button type="button" class="chip" data-place="Manali">Manali</button>
+      <button type="button" class="chip" data-place="Darjeeling">Darjeeling</button>
+      <button type="button" class="chip" data-place="Bengaluru">Bengaluru</button>
+    </div>
+  </section>
+
+  <section class="verdict" aria-live="polite">
+    <p class="kicker" id="where">—</p>
+    <h1 id="headline">Reading the forecast.</h1>
+    <p class="detail" id="detail">One moment.</p>
+  </section>
+
+  <section class="outlook" aria-label="Hourly outlook">
+    <div class="strip-head">
+      <span class="label">Hour</span>
+      <span class="label label-right">hazard index, 0 to 100</span>
+    </div>
+    <div class="strip" id="strip"></div>
+    <div class="legend">
+      <span class="key"><i class="sw sw-severe"></i>severe</span>
+      <span class="key"><i class="sw sw-high"></i>high</span>
+      <span class="key"><i class="sw sw-moderate"></i>moderate</span>
+      <span class="key"><i class="sw sw-low"></i>low</span>
+      <span class="key"><i class="sw sw-clear"></i>clear</span>
+    </div>
+  </section>
+
+  <section class="hour" aria-label="Selected hour">
+    <div class="hour-head">
+      <h2 id="hour-title">—</h2>
+      <p class="hour-reason" id="hour-reason"></p>
+    </div>
+    <div class="hour-body">
+      <table class="numbers">
+        <tbody>
+          <tr><th>Air temperature</th><td id="n-temp">—</td></tr>
+          <tr><th>Dew point</th><td id="n-dew">—</td></tr>
+          <tr><th>Dew point spread</th><td id="n-spread">—</td></tr>
+          <tr><th>Modelled road surface</th><td id="n-road">—</td></tr>
+          <tr><th>Radiative drop</th><td id="n-drop">—</td></tr>
+          <tr><th>Wind</th><td id="n-wind">—</td></tr>
+          <tr><th>Cloud cover</th><td id="n-cloud">—</td></tr>
+          <tr><th>Rain</th><td id="n-rain">—</td></tr>
+        </tbody>
+      </table>
+      <div class="meters">
+        <div class="meter">
+          <div class="meter-head"><span>Ice</span><span id="m-ice-val">0</span></div>
+          <div class="track"><div class="fill fill-ice" id="m-ice"></div></div>
+        </div>
+        <div class="meter">
+          <div class="meter-head"><span>Fog</span><span id="m-fog-val">0</span></div>
+          <div class="track"><div class="fill fill-fog" id="m-fog"></div></div>
+        </div>
+        <p class="meter-note" id="meter-note">Pick an hour above to see what drives it.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="how" id="how">
+    <h2 class="how-title">How the number is made</h2>
+    <ol class="steps">
+      <li><b>Cool the road.</b> A road loses heat to a clear sky, and moving air mixes warmer air back down. The model takes up to 4.5 °C off the air temperature, scaled by cloud cover and wind, and keeps a quarter of that in daylight when the sun works the other way.</li>
+      <li><b>Check for water.</b> Rain on a surface at or below zero freezes. With no rain, frost still forms when the dew point reaches down to the cold surface.</li>
+      <li><b>Check the fog.</b> Fog needs air close to saturation and light wind. The dew-point spread and the wind speed give that score.</li>
+      <li><b>Take the worse of the two.</b> The hazard index is whichever of ice and fog is higher, and the headline names the one that got there first.</li>
+    </ol>
+    <p class="caveat">This is a model built from a public hourly forecast, not a measurement. It does not know about shade, bridges, salt, or the road you actually take. Use it to decide when to leave, not whether the road is open. Check the local authority before a hill drive in winter.</p>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-inner">
+    <span id="source">source: open-meteo forecast</span>
+    <span id="coords">—</span>
+    <span><a href="https://github.com/Aditya2375/frostline">source code</a></span>
+  </div>
+</footer>
+
+<script type="module" src="assets/app.js"></script>
+</body>
+</html>
